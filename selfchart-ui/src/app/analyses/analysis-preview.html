@@ -1,0 +1,103 @@
+@let current = analysis();
+<header class="border-b border-slate-200 px-4 py-2">
+  @if (editing()) {
+    <form
+      (submit)="$event.preventDefault(); save()"
+      class="flex flex-wrap items-end gap-3 py-1 text-sm"
+    >
+      <label class="flex min-w-48 flex-1 flex-col gap-1 font-medium text-slate-700">
+        <span>{{ 'analyses.filename' | translate }}</span>
+        <input
+          id="edit-filename"
+          [value]="filename()"
+          (input)="filename.set($any($event.target).value)"
+          [attr.maxlength]="filenameMaxLength"
+          required
+          class="rounded border border-slate-300 px-2 py-1 font-normal focus:border-brand-600 focus:outline-none"
+        />
+      </label>
+      <label class="flex flex-col gap-1 font-medium text-slate-700">
+        <span>{{ 'analyses.studyDate' | translate }}</span>
+        <app-date-input
+          inputId="edit-study-date"
+          [(value)]="studyDate"
+          [max]="today"
+          inputClass="rounded border border-slate-300 px-2 py-1 font-normal focus:border-brand-600 focus:outline-none"
+        />
+      </label>
+      <label class="flex min-w-40 flex-col gap-1 font-medium text-slate-700">
+        <span>{{ 'analyses.kind' | translate }}</span>
+        <input
+          id="edit-kind"
+          list="edit-analysis-kinds"
+          [value]="kind()"
+          (input)="kind.set($any($event.target).value)"
+          [attr.maxlength]="kindMaxLength"
+          required
+          class="rounded border border-slate-300 px-2 py-1 font-normal focus:border-brand-600 focus:outline-none"
+        />
+        <datalist id="edit-analysis-kinds">
+          @for (option of kinds.value() ?? []; track option) {
+            <option [value]="option"></option>
+          }
+        </datalist>
+      </label>
+      <div class="flex gap-2">
+        <button
+          type="submit"
+          [disabled]="busy() || !filename().trim() || !studyDate() || !kind().trim()"
+          class="rounded bg-brand-700 px-3 py-1 text-white hover:bg-brand-800 disabled:opacity-40"
+        >
+          {{ 'common.save' | translate }}
+        </button>
+        <button
+          type="button"
+          (click)="editing.set(false)"
+          class="rounded border border-slate-300 px-3 py-1 hover:bg-slate-100"
+        >
+          {{ 'common.cancel' | translate }}
+        </button>
+      </div>
+    </form>
+  } @else {
+    <div class="flex items-center gap-4">
+      <div class="min-w-0 flex-1">
+        <h2 class="truncate text-sm font-medium" [title]="current.filename">
+          {{ current.filename }}
+        </h2>
+        <p class="text-xs text-slate-500">
+          {{ current.study_date | localDate }} · {{ current.kind }}
+        </p>
+      </div>
+      <div class="flex shrink-0 gap-2">
+        <a
+          [href]="downloadUrl()"
+          class="rounded bg-brand-700 px-3 py-1 text-sm text-white hover:bg-brand-800"
+        >
+          {{ 'common.download' | translate }}
+        </a>
+        <button
+          type="button"
+          (click)="edit()"
+          class="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100"
+        >
+          {{ 'common.edit' | translate }}
+        </button>
+        <button
+          type="button"
+          (click)="remove()"
+          [disabled]="busy()"
+          class="rounded border border-slate-300 px-3 py-1 text-sm hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-40"
+        >
+          {{ 'common.delete' | translate }}
+        </button>
+      </div>
+    </div>
+  }
+  @if (error(); as message) {
+    <p class="mt-2 rounded bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+      {{ message }}
+    </p>
+  }
+</header>
+<iframe [src]="previewUrl()" [title]="current.filename" class="w-full flex-1"></iframe>

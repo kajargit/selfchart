@@ -1,0 +1,67 @@
+@let current = now();
+@let previous = before();
+<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+  <div class="flex flex-col gap-1 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+    <span class="text-xs font-medium text-slate-500">{{
+      'trainings.summary.count' | translate
+    }}</span>
+    <span class="text-xl font-semibold tabular-nums">{{ current.count }}</span>
+    @if (change(current.count, previous.count); as delta) {
+      <span class="text-xs text-slate-500">
+        {{ 'trainings.summary.vsPrevious' | translate: { change: delta } }}
+      </span>
+    }
+  </div>
+  <div class="flex flex-col gap-1 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+    <span class="text-xs font-medium text-slate-500">{{
+      'trainings.summary.time' | translate
+    }}</span>
+    <span class="text-xl font-semibold tabular-nums">{{ current.seconds | hoursMinutes }}</span>
+    @if (change(current.seconds, previous.seconds); as delta) {
+      <span class="text-xs text-slate-500">
+        {{ 'trainings.summary.vsPrevious' | translate: { change: delta } }}
+      </span>
+    }
+  </div>
+  <div class="flex flex-col gap-1 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+    <span class="text-xs font-medium text-slate-500">
+      {{ 'trainings.summary.distance' | translate }}
+    </span>
+    <span class="text-xl font-semibold tabular-nums">{{ current.meters | kilometers }} km</span>
+    @if (change(current.meters, previous.meters); as delta) {
+      <span class="text-xs text-slate-500">
+        {{ 'trainings.summary.vsPrevious' | translate: { change: delta } }}
+      </span>
+    }
+  </div>
+  <div class="flex flex-col gap-1 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+    <span class="text-xs font-medium text-slate-500">
+      {{ 'trainings.summary.calories' | translate }}
+    </span>
+    <span class="text-xl font-semibold tabular-nums">{{ number(current.calories) }} kcal</span>
+    @if (change(current.calories, previous.calories); as delta) {
+      <span class="text-xs text-slate-500">
+        {{ 'trainings.summary.vsPrevious' | translate: { change: delta } }}
+      </span>
+    }
+  </div>
+  <div class="flex flex-col gap-1 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+    <span class="text-xs font-medium text-slate-500">
+      {{ 'trainings.summary.weekly' | translate }}
+    </span>
+    <span class="text-xl font-semibold tabular-nums">{{ weeklySeconds() | hoursMinutes }}</span>
+  </div>
+  <div class="flex flex-col gap-1 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+    <span class="text-xs font-medium text-slate-500">
+      {{ 'trainings.summary.goal' | translate: { minutes: goalMinutes } }}
+    </span>
+    @if (goal().total) {
+      <span class="text-xl font-semibold tabular-nums">
+        {{ goal().reached }} / {{ goal().total }}
+      </span>
+      <span class="text-xs text-slate-500">{{ 'trainings.summary.goalWeeks' | translate }}</span>
+    } @else {
+      <span class="text-xl font-semibold text-slate-400">–</span>
+    }
+  </div>
+</div>

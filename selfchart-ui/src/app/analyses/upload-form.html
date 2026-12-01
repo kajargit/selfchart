@@ -1,0 +1,74 @@
+<form
+  (submit)="$event.preventDefault(); submit()"
+  class="mx-auto flex max-w-xl flex-col gap-5 px-6 py-8"
+>
+  <h2 class="text-xl font-semibold tracking-tight">{{ 'analyses.uploadTitle' | translate }}</h2>
+
+  <label class="flex flex-col gap-2 text-sm font-medium text-slate-700">
+    <span>{{ 'analyses.file' | translate }}</span>
+    <input
+      #fileInput
+      id="analysis-file"
+      type="file"
+      [accept]="accept"
+      (change)="chooseFile(fileInput)"
+      required
+      class="rounded-md border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-sm font-normal file:mr-3 file:rounded file:border-0 file:bg-brand-700 file:px-3 file:py-1.5 file:text-white hover:file:bg-brand-800"
+    />
+    <span class="text-xs font-normal text-slate-500">
+      {{ 'analyses.fileHint' | translate: { max_mb: maxMb } }}
+    </span>
+  </label>
+
+  <label class="flex flex-col gap-2 text-sm font-medium text-slate-700">
+    <span>{{ 'analyses.studyDate' | translate }}</span>
+    <app-date-input
+      inputId="analysis-study-date"
+      [(value)]="studyDate"
+      [max]="today"
+      inputClass="rounded-md border border-slate-300 px-3 py-2 font-normal focus:border-brand-600 focus:outline-none"
+    />
+  </label>
+
+  <label class="flex flex-col gap-2 text-sm font-medium text-slate-700">
+    <span>{{ 'analyses.kind' | translate }}</span>
+    <input
+      id="analysis-kind"
+      list="analysis-kinds"
+      [value]="kind()"
+      (input)="kind.set($any($event.target).value)"
+      [attr.maxlength]="kindMaxLength"
+      [placeholder]="'analyses.kindPlaceholder' | translate"
+      required
+      class="rounded-md border border-slate-300 px-3 py-2 font-normal focus:border-brand-600 focus:outline-none"
+    />
+    <datalist id="analysis-kinds">
+      @for (option of kinds.value() ?? []; track option) {
+        <option [value]="option"></option>
+      }
+    </datalist>
+  </label>
+
+  @if (error(); as message) {
+    <p class="rounded-md bg-red-50 px-3.5 py-2.5 text-sm text-red-700" role="alert">
+      {{ message }}
+    </p>
+  }
+
+  <div class="flex gap-2">
+    <button
+      type="submit"
+      [disabled]="busy() || !ready()"
+      class="rounded bg-brand-700 px-4 py-2 text-sm text-white hover:bg-brand-800 disabled:opacity-40"
+    >
+      {{ (busy() ? 'analyses.uploading' : 'analyses.upload') | translate }}
+    </button>
+    <button
+      type="button"
+      (click)="cancelled.emit()"
+      class="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100"
+    >
+      {{ 'common.cancel' | translate }}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,276 @@
+<aside
+  class="relative hidden flex-col justify-between gap-12 overflow-hidden bg-linear-150 from-brand-700 to-brand-950 px-12 pt-10 pb-12 text-white min-[861px]:flex"
+>
+  <div
+    class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(255,255,255,0.16),transparent_45%)]"
+  ></div>
+
+  <div class="relative flex items-center gap-2.5">
+    <app-logo [size]="34" [inverted]="true" />
+    <span class="text-2xl font-semibold tracking-tight">{{ 'app.name' | translate }}</span>
+  </div>
+
+  <div class="relative mx-auto min-h-[380px] w-full max-w-[520px] flex-1" aria-hidden="true">
+    <div
+      class="collage-card absolute top-[4%] left-0 z-20 w-[60%] -rotate-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-4 shadow-2xl backdrop-blur-md"
+    >
+      <div class="mb-3 text-xs font-semibold opacity-75">
+        {{ 'login.collage.labTitle' | translate }}
+      </div>
+      @for (row of labRows; track row.name) {
+        <div
+          class="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-white/15 py-2"
+          [class.border-t]="!$first"
+        >
+          <span class="text-sm font-semibold">{{ 'login.collage.' + row.name | translate }}</span>
+          <span class="text-sm font-semibold tabular-nums">{{ row.value }}</span>
+          <span class="relative col-span-2 h-1.5 rounded-full bg-white/20">
+            <span
+              class="absolute inset-y-0 rounded-full bg-white/40"
+              [style.left.%]="row.rangeFrom"
+              [style.width.%]="row.rangeTo - row.rangeFrom"
+            ></span>
+            <span
+              class="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white"
+              [style.left.%]="row.position"
+            ></span>
+          </span>
+        </div>
+      }
+    </div>
+
+    <div
+      class="collage-card absolute top-0 right-0 z-10 w-[38%] rotate-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-4 text-center shadow-2xl backdrop-blur-md [animation-delay:-2s]"
+    >
+      <div class="mb-2 text-xs font-semibold opacity-75">
+        {{ 'login.collage.pulseTitle' | translate }}
+      </div>
+      <svg viewBox="0 0 100 34" class="mx-auto block w-full max-w-[140px]">
+        <path
+          d="M0 8 L14 10 L28 9 L42 15 L56 14 L70 21 L84 22 L100 27"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle cx="100" cy="27" r="3.5" fill="currentColor" />
+      </svg>
+      <div class="mt-1 text-2xl font-bold tabular-nums">
+        58<span class="ml-1 text-xs font-medium opacity-75">{{
+          'login.collage.bpm' | translate
+        }}</span>
+      </div>
+      <div class="text-xs opacity-75">{{ 'login.collage.pulseChange' | translate }}</div>
+    </div>
+
+    <div
+      class="collage-card absolute right-0 bottom-[16%] z-20 w-[42%] -rotate-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-4 shadow-2xl backdrop-blur-md [animation-delay:-1s]"
+    >
+      <div class="mb-3 text-xs font-semibold opacity-75">
+        {{ 'login.collage.trainingTitle' | translate }}
+      </div>
+      <div class="flex h-14 items-end justify-between gap-1.5">
+        @for (bar of trainingBars; track $index) {
+          <span class="w-full rounded-sm bg-white/80" [style.height.%]="bar"></span>
+        }
+      </div>
+      <div class="mt-2 text-xs opacity-75">{{ 'login.collage.trainingSummary' | translate }}</div>
+    </div>
+
+    <div
+      class="collage-card absolute bottom-[2%] left-[5%] z-30 w-[56%] rotate-1 rounded-2xl border border-white/20 bg-white/10 px-4 py-4 shadow-2xl backdrop-blur-md [animation-delay:-4s]"
+    >
+      <div class="mb-2 flex items-center gap-2 text-xs font-semibold opacity-75">
+        <span class="rounded-full bg-white px-2 py-0.5 font-bold text-brand-800">AI</span>
+        {{ 'login.collage.claudeTitle' | translate }}
+      </div>
+      <p class="mb-2 rounded-lg bg-white/15 px-3 py-2 text-sm">
+        {{ 'login.collage.question' | translate }}
+      </p>
+      <p class="text-sm leading-relaxed">{{ 'login.collage.answer' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="relative max-w-[420px]">
+    <h1 class="mb-4 text-3xl leading-tight font-bold tracking-tight text-balance">
+      {{ 'login.brandTitle' | translate }}
+    </h1>
+    <p class="leading-relaxed opacity-80">{{ 'login.brandText' | translate }}</p>
+  </div>
+</aside>
+
+<main class="relative grid place-items-center px-6 py-12">
+  <app-language-switch class="absolute top-5 right-6" (choose)="changeLanguage($event)" />
+
+  <div class="flex w-full max-w-[380px] flex-col gap-5">
+    <div class="flex items-center gap-2.5 min-[861px]:hidden">
+      <app-logo [size]="34" />
+      <span class="text-2xl font-semibold tracking-tight">{{ 'app.name' | translate }}</span>
+    </div>
+
+    @switch (state()) {
+      @case ('loading') {
+        <p class="text-sm text-slate-500">{{ 'app.loading' | translate }}</p>
+      }
+      @case ('unreachable') {
+        <div>
+          <h2 class="mb-1.5 text-2xl font-bold tracking-tight">
+            {{ 'app.serverUnreachable' | translate }}
+          </h2>
+          <p class="text-slate-500">{{ 'app.serverUnreachableHint' | translate }}</p>
+        </div>
+        <button
+          type="button"
+          (click)="start()"
+          class="h-11 rounded-md bg-brand-700 font-medium text-white hover:bg-brand-800"
+        >
+          {{ 'app.retry' | translate }}
+        </button>
+      }
+      @default {
+        <form (submit)="$event.preventDefault(); submit()" class="flex flex-col gap-5">
+          <div class="mb-2">
+            <h2 class="mb-1.5 text-2xl font-bold tracking-tight">
+              {{ (state() === 'setup' ? 'auth.setupTitle' : 'auth.welcome') | translate }}
+            </h2>
+            <p class="text-slate-500">
+              {{ (state() === 'setup' ? 'auth.setupSubtitle' : 'auth.loginSubtitle') | translate }}
+            </p>
+          </div>
+
+          <label class="flex flex-col gap-2 text-sm font-medium text-slate-700">
+            <span>{{ 'auth.username' | translate }}</span>
+            <input
+              id="username"
+              name="username"
+              [value]="username()"
+              (input)="username.set($any($event.target).value)"
+              autocomplete="username"
+              maxlength="50"
+              required
+              class="h-11 rounded-md border border-slate-300 px-3.5 text-base font-normal text-slate-900 hover:border-slate-400 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none"
+            />
+          </label>
+
+          <label class="flex flex-col gap-2 text-sm font-medium text-slate-700">
+            <span>{{ 'auth.password' | translate }}</span>
+            <span class="relative block">
+              <input
+                id="password"
+                name="password"
+                [type]="showPassword() ? 'text' : 'password'"
+                [value]="password()"
+                (input)="password.set($any($event.target).value)"
+                [attr.autocomplete]="state() === 'setup' ? 'new-password' : 'current-password'"
+                maxlength="200"
+                required
+                class="h-11 w-full rounded-md border border-slate-300 pr-11 pl-3.5 text-base font-normal text-slate-900 hover:border-slate-400 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none"
+              />
+              <button
+                type="button"
+                (click)="showPassword.set(!showPassword())"
+                [attr.aria-label]="
+                  (showPassword() ? 'auth.hidePassword' : 'auth.showPassword') | translate
+                "
+                [title]="(showPassword() ? 'auth.hidePassword' : 'auth.showPassword') | translate"
+                class="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              >
+                <svg
+                  class="size-[18px]"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  @if (showPassword()) {
+                    <path d="M3 3l18 18" />
+                    <path
+                      d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3.1 4M6.6 6.6A17 17 0 0 0 2.5 12S6 19 12 19a9.8 9.8 0 0 0 5.4-1.6"
+                    />
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                  } @else {
+                    <path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z" />
+                    <circle cx="12" cy="12" r="3" />
+                  }
+                </svg>
+              </button>
+            </span>
+          </label>
+
+          @if (state() === 'setup') {
+            <span class="-mt-1.5 text-xs text-slate-500">{{
+              'auth.passwordRule' | translate
+            }}</span>
+            <label class="flex flex-col gap-2 text-sm font-medium text-slate-700">
+              <span>{{ 'auth.passwordAgain' | translate }}</span>
+              <input
+                id="password-again"
+                name="password-again"
+                [type]="showPassword() ? 'text' : 'password'"
+                [value]="passwordAgain()"
+                (input)="passwordAgain.set($any($event.target).value)"
+                autocomplete="new-password"
+                maxlength="200"
+                required
+                class="h-11 rounded-md border border-slate-300 px-3.5 text-base font-normal text-slate-900 hover:border-slate-400 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none"
+              />
+            </label>
+
+            <div
+              class="flex gap-2.5 rounded-md border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600"
+            >
+              <svg
+                class="mt-px size-4 shrink-0 text-slate-500"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v5" />
+                <path d="M12 8h.01" />
+              </svg>
+              <p id="disclaimer">{{ 'auth.disclaimer' | translate }}</p>
+            </div>
+
+            <label class="flex items-start gap-2.5 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                name="accept"
+                [checked]="accepted()"
+                (change)="accepted.set($any($event.target).checked)"
+                aria-describedby="disclaimer"
+                required
+                class="mt-0.5 size-4 shrink-0 accent-brand-700"
+              />
+              <span>{{ 'auth.accept' | translate }}</span>
+            </label>
+          }
+
+          @if (error(); as message) {
+            <p class="rounded-md bg-red-50 px-3.5 py-2.5 text-sm text-red-700" role="alert">
+              {{ message }}
+            </p>
+          }
+
+          <button
+            type="submit"
+            [disabled]="
+              busy() || !username().trim() || !password() || (state() === 'setup' && !accepted())
+            "
+            class="mt-1 h-11 rounded-md bg-brand-700 font-medium text-white hover:bg-brand-800 disabled:opacity-40"
+          >
+            {{ (state() === 'setup' ? 'auth.createAccount' : 'auth.login') | translate }}
+          </button>
+        </form>
+      }
+    }
+  </div>
+</main>

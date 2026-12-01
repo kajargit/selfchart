@@ -1,0 +1,52 @@
+<section class="flex w-96 shrink-0 flex-col border-r border-slate-200">
+  <div class="border-b border-slate-200 p-3">
+    <a
+      routerLink="/analyses"
+      [queryParams]="{ file: newAnalysis }"
+      class="block rounded bg-brand-700 px-3 py-1.5 text-center text-sm text-white hover:bg-brand-800"
+    >
+      + {{ 'analyses.add' | translate }}
+    </a>
+  </div>
+
+  @if (list.error()) {
+    <p class="p-4 text-sm text-red-700">{{ 'errors.unknown' | translate }}</p>
+  } @else if (list.hasValue()) {
+    <ul class="overflow-y-auto">
+      @for (analysis of list.value(); track analysis.id) {
+        <li>
+          <a
+            routerLink="/analyses"
+            [queryParams]="{ file: analysis.id }"
+            routerLinkActive="bg-brand-100 text-brand-900"
+            [title]="analysis.filename"
+            class="flex flex-col gap-0.5 px-4 py-2 text-sm hover:bg-slate-100"
+          >
+            <span class="truncate font-medium">{{ analysis.filename }}</span>
+            <span class="flex gap-2 text-xs text-slate-500">
+              <span class="tabular-nums">{{ analysis.study_date | localDate }}</span>
+              <span aria-hidden="true">·</span>
+              <span class="truncate">{{ analysis.kind }}</span>
+            </span>
+          </a>
+        </li>
+      } @empty {
+        <li class="p-4 text-sm text-slate-500">{{ 'analyses.empty' | translate }}</li>
+      }
+    </ul>
+  } @else {
+    <p class="p-4 text-sm text-slate-500">{{ 'app.loading' | translate }}</p>
+  }
+</section>
+
+<section class="min-w-0 flex-1">
+  @if (uploading()) {
+    <app-upload-form (uploaded)="show($event)" (cancelled)="show(null)" />
+  } @else if (selected(); as analysis) {
+    <app-analysis-preview [analysis]="analysis" (deleted)="show(null)" />
+  } @else if (file() && list.hasValue()) {
+    <p class="p-4 text-sm text-slate-500">{{ 'errors.analysis_not_found' | translate }}</p>
+  } @else {
+    <p class="p-4 text-sm text-slate-500">{{ 'analyses.select' | translate }}</p>
+  }
+</section>

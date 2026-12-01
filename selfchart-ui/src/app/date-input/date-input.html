@@ -1,0 +1,87 @@
+<span class="relative block">
+  <input
+    type="text"
+    inputmode="numeric"
+    autocomplete="off"
+    [attr.id]="inputId()"
+    [attr.aria-label]="label()"
+    [attr.aria-invalid]="invalid()"
+    [placeholder]="'dateInput.placeholder' | translate"
+    [value]="text()"
+    (input)="typed($any($event.target).value)"
+    maxlength="10"
+    class="w-36 pr-9 tabular-nums {{ inputClass() }}"
+    [class.border-red-500]="invalid()"
+  />
+  <button
+    type="button"
+    (click)="toggle()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-label]="'dateInput.openCalendar' | translate"
+    class="absolute top-1/2 right-1 grid size-7 -translate-y-1/2 place-items-center rounded text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+  >
+    <svg
+      class="size-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </svg>
+  </button>
+</span>
+
+@if (open()) {
+  <div
+    role="dialog"
+    [attr.aria-label]="'dateInput.calendar' | translate"
+    class="absolute top-full left-0 z-40 mt-1 w-64 rounded-lg border border-slate-200 bg-white p-3 text-sm font-normal text-slate-700 shadow-lg"
+  >
+    <div class="mb-2 flex items-center justify-between">
+      <button
+        type="button"
+        (click)="shiftMonth(-1)"
+        [attr.aria-label]="'dateInput.previousMonth' | translate"
+        class="grid size-7 place-items-center rounded hover:bg-slate-100"
+      >
+        ‹
+      </button>
+      <span class="font-semibold capitalize">{{ monthTitle() }}</span>
+      <button
+        type="button"
+        (click)="shiftMonth(1)"
+        [attr.aria-label]="'dateInput.nextMonth' | translate"
+        class="grid size-7 place-items-center rounded hover:bg-slate-100"
+      >
+        ›
+      </button>
+    </div>
+    <div class="grid grid-cols-7 gap-0.5 text-center">
+      @for (weekday of weekdays(); track $index) {
+        <span class="py-1 text-xs text-slate-400">{{ weekday }}</span>
+      }
+      @for (day of days(); track day.value) {
+        <button
+          type="button"
+          (click)="pick(day)"
+          [disabled]="day.disabled"
+          [attr.aria-pressed]="day.value === value()"
+          class="h-8 rounded text-sm tabular-nums disabled:cursor-not-allowed disabled:text-slate-300"
+          [class]="
+            day.value === value()
+              ? 'bg-brand-700 font-semibold text-white'
+              : (day.inMonth ? 'hover:bg-slate-100' : 'text-slate-400 hover:bg-slate-100') +
+                (day.today ? ' font-semibold ring-1 ring-brand-300' : '')
+          "
+        >
+          {{ day.label }}
+        </button>
+      }
+    </div>
+  </div>
+}

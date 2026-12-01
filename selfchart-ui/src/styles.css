@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@theme {
+  --color-brand-50: #f3f8f7;
+  --color-brand-100: #e0eeec;
+  --color-brand-200: #c2ddd9;
+  --color-brand-300: #9bc5bf;
+  --color-brand-400: #6fa69f;
+  --color-brand-500: #528a84;
+  --color-brand-600: #3f736d;
+  --color-brand-700: #355f5a;
+  --color-brand-800: #2d4f4b;
+  --color-brand-900: #284340;
+  --color-brand-950: #152725;
+}

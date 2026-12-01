@@ -1,0 +1,76 @@
+<div class="flex flex-col gap-3">
+  <div class="flex items-center gap-2 text-sm">
+    @if (value().is_default) {
+      <span class="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">
+        {{ 'settings.instructions.default' | translate }}
+      </span>
+    } @else {
+      <span class="rounded-full bg-brand-100 px-2 py-0.5 text-brand-800">
+        {{ 'settings.instructions.modified' | translate }}
+      </span>
+    }
+  </div>
+
+  <textarea
+    id="assistant-instructions"
+    [value]="text()"
+    (input)="edit($any($event.target).value)"
+    [attr.maxlength]="maxLength"
+    rows="9"
+    class="w-full resize-y rounded-md border border-slate-300 px-3 py-2 text-sm leading-relaxed focus:border-brand-600 focus:outline-none"
+  ></textarea>
+
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <span class="text-xs text-slate-500 tabular-nums">{{ text().length }} / {{ maxLength }}</span>
+    <div class="flex flex-wrap items-center gap-2">
+      @if (saved() && !changed()) {
+        <span class="text-sm text-green-700" role="status">
+          {{ 'common.saved' | translate }}
+        </span>
+      }
+      @if (!value().is_default) {
+        @if (confirmingReset()) {
+          <span class="text-sm text-slate-700">{{
+            'settings.instructions.resetConfirm' | translate
+          }}</span>
+          <button
+            type="button"
+            (click)="reset()"
+            [disabled]="saving()"
+            class="rounded bg-red-700 px-3 py-1.5 text-sm text-white hover:bg-red-800 disabled:opacity-40"
+          >
+            {{ 'settings.instructions.reset' | translate }}
+          </button>
+          <button
+            type="button"
+            (click)="confirmingReset.set(false)"
+            class="rounded border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100"
+          >
+            {{ 'common.cancel' | translate }}
+          </button>
+        } @else {
+          <button
+            type="button"
+            (click)="confirmingReset.set(true)"
+            [disabled]="saving()"
+            class="rounded border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100 disabled:opacity-40"
+          >
+            {{ 'settings.instructions.reset' | translate }}
+          </button>
+        }
+      }
+      <button
+        type="button"
+        (click)="save()"
+        [disabled]="saving() || !changed() || !text().trim()"
+        class="rounded bg-brand-700 px-4 py-1.5 text-sm text-white hover:bg-brand-800 disabled:opacity-40"
+      >
+        {{ 'common.save' | translate }}
+      </button>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="text-sm text-red-700" role="alert">{{ message }}</p>
+  }
+</div>

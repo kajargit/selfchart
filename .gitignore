@@ -1,0 +1,43 @@
+# Keskkond
+.env
+
+# Python
+__pycache__/
+*.py[oc]
+*.egg-info
+.venv/
+build/
+wheels/
+
+# Node ja Angular
+node_modules/
+.angular/
+out-tsc/
+coverage/
+*.log
+
+# Ehitatud väljund
+dist/
+
+# Toimetajad
+.vscode/
+.idea/
+.history/
+
+# Süsteemifailid
+.DS_Store
+Thumbs.db
+
+# Claude Code
+CLAUDE.md
+tasks/
+
+# Andmed (SQLite, üleslaetud failid)
+data/
+
+# Terviseandmed
+analüüsid/
+analyysid/
+
+# Ajutised failid (nt importimiseks)
+temp/

@@ -1,0 +1,36 @@
+<section class="flex w-96 shrink-0 flex-col border-r border-slate-200">
+  @if (list.error()) {
+    <p class="p-4 text-sm text-red-700">{{ 'errors.unknown' | translate }}</p>
+  } @else if (list.hasValue()) {
+    <ul class="overflow-y-auto">
+      @for (item of list.value(); track item.name) {
+        <li>
+          <a
+            routerLink="/memory"
+            [queryParams]="{ file: item.name }"
+            routerLinkActive="bg-brand-100 text-brand-900"
+            [title]="item.name"
+            class="flex flex-col gap-0.5 px-4 py-2 text-sm hover:bg-slate-100"
+          >
+            <span class="truncate font-medium">{{ item.name }}</span>
+            <span class="text-xs text-slate-500 tabular-nums">{{
+              item.updated_at | localTime
+            }}</span>
+          </a>
+        </li>
+      } @empty {
+        <li class="p-4 text-sm text-slate-500">{{ 'memory.empty' | translate }}</li>
+      }
+    </ul>
+  } @else {
+    <p class="p-4 text-sm text-slate-500">{{ 'app.loading' | translate }}</p>
+  }
+</section>
+
+<section class="min-w-0 flex-1">
+  @if (file(); as name) {
+    <app-memory-file [name]="name" />
+  } @else {
+    <p class="p-4 text-sm text-slate-500">{{ 'memory.select' | translate }}</p>
+  }
+</section>

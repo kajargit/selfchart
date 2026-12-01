@@ -1,0 +1,53 @@
+<div class="flex flex-wrap gap-x-6 gap-y-1 pb-3 text-sm text-slate-700">
+  <span>
+    {{
+      'trainings.calendar.activeDays'
+        | translate: { days: activeDays().days, perWeek: decimal(activeDays().perWeek) }
+    }}
+  </span>
+  <span>{{ 'trainings.calendar.currentStreak' | translate: { weeks: streaks().current } }}</span>
+  <span>{{ 'trainings.calendar.longestStreak' | translate: { weeks: streaks().longest } }}</span>
+</div>
+
+@if (tooLong()) {
+  <p class="text-sm text-slate-500">{{ 'trainings.calendar.tooLong' | translate }}</p>
+} @else {
+  <div class="overflow-x-auto">
+    <svg
+      [attr.width]="width()"
+      [attr.height]="height"
+      role="img"
+      [attr.aria-label]="'trainings.calendar.label' | translate"
+      class="block"
+    >
+      @for (month of monthLabels(); track month.x) {
+        <text [attr.x]="month.x" y="11" class="fill-slate-500 text-[10px]">{{ month.label }}</text>
+      }
+      @for (weekday of weekdayLabels(); track weekday.y) {
+        <text x="0" [attr.y]="weekday.y" class="fill-slate-500 text-[10px]">
+          {{ weekday.label }}
+        </text>
+      }
+      @for (cell of cells(); track cell.x + ':' + cell.y) {
+        <rect
+          [attr.x]="cell.x"
+          [attr.y]="cell.y"
+          [attr.width]="cellSize"
+          [attr.height]="cellSize"
+          rx="2"
+          [attr.fill]="cell.color"
+        >
+          <title>{{ cell.title }}</title>
+        </rect>
+      }
+    </svg>
+  </div>
+  <div class="flex items-center gap-1 pt-2 text-xs text-slate-500">
+    <span class="mr-1">{{ 'trainings.calendar.less' | translate }}</span>
+    @for (color of legend; track color) {
+      <span class="size-3 rounded-sm" [style.background]="color"></span>
+    }
+    <span class="ml-1">{{ 'trainings.calendar.more' | translate }}</span>
+    <span class="ml-3">{{ 'trainings.calendar.scale' | translate }}</span>
+  </div>
+}

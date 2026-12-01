@@ -1,0 +1,204 @@
+<div class="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-8">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-xl font-semibold tracking-tight">{{ 'trainings.title' | translate }}</h1>
+    <button
+      type="button"
+      (click)="sync()"
+      [disabled]="syncing()"
+      class="inline-flex h-9 items-center rounded-md bg-brand-700 px-3.5 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50"
+    >
+      {{ (syncing() ? 'trainings.syncing' : 'trainings.sync') | translate }}
+    </button>
+  </div>
+
+  @if (message(); as text) {
+    <p class="rounded-md bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800" role="status">
+      {{ text }}
+    </p>
+  }
+  @if (error(); as text) {
+    <p class="rounded-md bg-red-50 px-3.5 py-2.5 text-sm text-red-700" role="alert">
+      {{ text }}
+    </p>
+  }
+
+  @if (list.error()) {
+    <p class="text-sm text-red-700">{{ 'errors.unknown' | translate }}</p>
+  } @else if (!list.hasValue()) {
+    <p class="text-sm text-slate-500">{{ 'app.loading' | translate }}</p>
+  } @else if (!list.value().length) {
+    <p class="text-sm text-slate-500">{{ 'trainings.empty' | translate }}</p>
+  } @else {
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+      <select
+        [attr.aria-label]="'trainings.period' | translate"
+        (change)="choosePeriod($any($event.target).value)"
+        class="h-9 rounded-md border border-slate-300 bg-white px-2.5 text-sm font-medium text-slate-700 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none"
+      >
+        <optgroup [label]="'trainings.calendarGroup' | translate">
+          @for (option of calendarOptions; track option) {
+            <option [value]="option" [selected]="period() === option">
+              {{ 'trainings.calendarPeriods.' + option | translate }}
+            </option>
+          }
+        </optgroup>
+        <optgroup [label]="'trainings.recentWeeks' | translate">
+          @for (option of weekOptions; track option) {
+            <option [value]="'weeks:' + option" [selected]="period() === 'weeks:' + option">
+              {{ 'trainings.lastWeeks' | translate: { weeks: option } }}
+            </option>
+          }
+        </optgroup>
+        <optgroup [label]="'trainings.years' | translate">
+          @for (year of years(); track year) {
+            <option [value]="'year:' + year" [selected]="period() === 'year:' + year">
+              {{ year }}
+            </option>
+          }
+        </optgroup>
+        <option [value]="rangeOption" [selected]="period() === rangeOption">
+          {{ 'trainings.customRange' | translate }}
+        </option>
+      </select>
+      @if (period() === rangeOption) {
+        <span class="flex items-center gap-1.5 text-slate-600">
+          <app-date-input
+            [label]="'trainings.rangeFrom' | translate"
+            [value]="rangeFrom()"
+            (valueChange)="chooseRange($event, rangeTo())"
+            inputClass="h-9 rounded-md border border-slate-300 px-2.5 text-sm"
+          />
+          –
+          <app-date-input
+            [label]="'trainings.rangeTo' | translate"
+            [value]="rangeTo()"
+            (valueChange)="chooseRange(rangeFrom(), $event)"
+            inputClass="h-9 rounded-md border border-slate-300 px-2.5 text-sm"
+          />
+        </span>
+      }
+      <div
+        role="group"
+        [attr.aria-label]="'trainings.sports' | translate"
+        class="flex flex-wrap items-center gap-1.5"
+      >
+        @for (item of series(); track item.key) {
+          <button
+            type="button"
+            (click)="toggleSeries(item.key)"
+            [attr.aria-pressed]="!hidden().has(item.key)"
+            class="flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium"
+            [class]="
+              hidden().has(item.key)
+                ? 'border-slate-200 text-slate-400 line-through hover:bg-slate-50'
+                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+            "
+          >
+            <span
+              class="size-2.5 rounded-sm border-2"
+              [style.border-color]="item.color"
+              [style.background]="hidden().has(item.key) ? 'transparent' : item.color"
+            ></span>
+            {{ item.key === other ? ('trainings.other' | translate) : (item.key | activityType) }}
+          </button>
+        }
+      </div>
+      @if (window()) {
+        <span class="text-slate-500">
+          {{ 'trainings.countInPeriod' | translate: { count: inPeriod().length } }}
+        </span>
+      }
+    </div>
+
+    @if (window(); as period) {
+      <app-period-summary [current]="inPeriod()" [previous]="previousPeriod()" [window]="period" />
+
+      <section class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+        <h2 class="mb-3 text-sm font-semibold text-slate-700">
+          {{ 'trainings.volumeTitle' | translate }}
+        </h2>
+        <app-volume-chart [trainings]="inPeriod()" [window]="period" [series]="shownSeries()" />
+      </section>
+
+      <section class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+        <h2 class="mb-3 text-sm font-semibold text-slate-700">
+          {{ 'trainings.calendar.title' | translate }}
+        </h2>
+        <app-activity-calendar [trainings]="inPeriod()" [history]="selected()" [window]="period" />
+      </section>
+    } @else {
+      <p class="text-sm text-red-700" role="alert">{{ 'trainings.rangeInvalid' | translate }}</p>
+    }
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-left text-xs text-slate-500">
+            <th class="py-2 pr-4 font-medium">{{ 'trainings.startedAt' | translate }}</th>
+            <th class="py-2 pr-4 font-medium">{{ 'trainings.type' | translate }}</th>
+            <th class="py-2 pr-4 font-medium">{{ 'trainings.name' | translate }}</th>
+            <th class="py-2 pr-4 text-right font-medium">{{ 'trainings.duration' | translate }}</th>
+            <th class="py-2 pr-4 text-right font-medium">{{ 'trainings.distance' | translate }}</th>
+            <th class="py-2 pr-4 text-right font-medium">{{ 'trainings.speed' | translate }}</th>
+            <th class="py-2 pr-4 text-right font-medium">
+              {{ 'trainings.heartRate' | translate }}
+            </th>
+            <th class="py-2 pr-4 text-right font-medium">
+              {{ 'trainings.elevation' | translate }}
+            </th>
+            <th class="py-2 text-right font-medium">{{ 'trainings.calories' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (training of visible(); track training.id) {
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-4 whitespace-nowrap">{{ training.started_at | wallTime }}</td>
+              <td class="py-2 pr-4 whitespace-nowrap">
+                {{ training.activity_type | activityType }}
+              </td>
+              <td class="max-w-[220px] truncate py-2 pr-4 text-slate-600">
+                {{ training.name ?? '' }}
+              </td>
+              <td class="py-2 pr-4 text-right tabular-nums">
+                {{ training.duration_seconds | duration }}
+              </td>
+              <td class="py-2 pr-4 text-right tabular-nums">
+                {{ training.distance_m | kilometers }}
+              </td>
+              <td class="py-2 pr-4 text-right whitespace-nowrap tabular-nums">
+                {{ training.average_speed | speed: training.activity_type }}
+              </td>
+              <td class="py-2 pr-4 text-right whitespace-nowrap tabular-nums">
+                @if (training.average_hr) {
+                  {{ training.average_hr }}
+                  @if (training.max_hr) {
+                    <span class="text-slate-400">/ {{ training.max_hr }}</span>
+                  }
+                } @else {
+                  –
+                }
+              </td>
+              <td class="py-2 pr-4 text-right tabular-nums">
+                {{
+                  training.elevation_gain !== null
+                    ? (training.elevation_gain | number: '1.0-0') + ' m'
+                    : '–'
+                }}
+              </td>
+              <td class="py-2 text-right tabular-nums">{{ training.calories ?? '–' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (hasMore()) {
+      <button
+        type="button"
+        (click)="showMore()"
+        class="self-center rounded-md border border-slate-300 px-3.5 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
+      >
+        {{ 'trainings.showMore' | translate }}
+      </button>
+    }
+  }
+</div>

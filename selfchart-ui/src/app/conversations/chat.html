@@ -1,0 +1,110 @@
+<header class="border-b border-slate-200 px-4 py-2">
+  <h2 class="truncate text-sm font-medium">
+    {{ title() ?? ('chat.newConversation' | translate) }}
+  </h2>
+</header>
+
+<div #scrollArea class="flex-1 overflow-y-auto">
+  <div class="mx-auto flex max-w-3xl flex-col gap-4 p-4">
+    @for (message of messages(); track $index; let last = $last) {
+      @if (message.role === 'user') {
+        <div class="ml-auto max-w-[80%] rounded-lg bg-brand-100 px-4 py-2 whitespace-pre-wrap">
+          {{ message.text }}
+        </div>
+      } @else {
+        @if (message.text) {
+          <div class="prose prose-slate max-w-none" [innerHTML]="message.text | markdown"></div>
+        } @else if (last && answering()) {
+          <p class="text-sm text-slate-500">{{ 'chat.thinking' | translate }}</p>
+        }
+        @if (message.files.length) {
+          <p class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
+            <span>{{ 'chat.readFiles' | translate }}</span>
+            @for (filename of message.files; track filename) {
+              @if (analysisId(filename); as id) {
+                <a
+                  routerLink="/analyses"
+                  [queryParams]="{ file: id }"
+                  class="text-brand-700 hover:underline"
+                  >{{ filename }}</a
+                >
+              } @else {
+                <span>{{ filename }}</span>
+              }
+            }
+          </p>
+        }
+        @if (message.blood_pressure.length) {
+          <p class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
+            <span>{{ 'chat.readBloodPressure' | translate }}</span>
+            @for (period of message.blood_pressure; track period) {
+              <span>{{ period | datePeriod }}</span>
+            }
+          </p>
+        }
+        @if (message.trainings.length) {
+          <p class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
+            <span>{{ 'chat.readTrainings' | translate }}</span>
+            @for (period of message.trainings; track period) {
+              <span>{{ period | datePeriod }}</span>
+            }
+          </p>
+        }
+        @if (message.memories.length) {
+          <p class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
+            <span>{{ 'chat.memoryChanged' | translate }}</span>
+            @for (name of message.memories; track name) {
+              <a
+                routerLink="/memory"
+                [queryParams]="{ file: name }"
+                class="text-brand-700 hover:underline"
+                >{{ name }}</a
+              >
+            }
+          </p>
+        }
+        @if (message.text && !(last && answering())) {
+          <app-save-report [content]="message.text" />
+        }
+      }
+    } @empty {
+      <p class="mt-8 text-center text-slate-500">{{ 'chat.start' | translate }}</p>
+    }
+
+    @if (error(); as message) {
+      <p class="rounded bg-red-50 px-4 py-2 text-sm text-red-700" role="alert">{{ message }}</p>
+    }
+  </div>
+</div>
+
+<form (submit)="$event.preventDefault(); send()" class="border-t border-slate-200 p-4">
+  <div class="mx-auto flex max-w-3xl items-end gap-2">
+    <textarea
+      id="chat-question"
+      [value]="question()"
+      (input)="question.set($any($event.target).value)"
+      (keydown.enter)="enter($any($event))"
+      [disabled]="answering()"
+      rows="3"
+      [placeholder]="'chat.placeholder' | translate"
+      class="flex-1 resize-none rounded border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none disabled:bg-slate-50"
+    ></textarea>
+    @if (answering()) {
+      <button
+        type="button"
+        (click)="stop()"
+        class="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100"
+      >
+        {{ 'chat.stop' | translate }}
+      </button>
+    } @else {
+      <button
+        type="submit"
+        [disabled]="!question().trim()"
+        class="rounded bg-brand-700 px-4 py-2 text-sm text-white hover:bg-brand-800 disabled:opacity-40"
+      >
+        {{ 'chat.send' | translate }}
+      </button>
+    }
+  </div>
+</form>

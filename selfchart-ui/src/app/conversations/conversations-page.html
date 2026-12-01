@@ -1,0 +1,55 @@
+<aside
+  class="flex w-72 shrink-0 flex-col border-r border-slate-200"
+  [class.pointer-events-none]="answering()"
+  [class.opacity-60]="answering()"
+>
+  <div class="border-b border-slate-200 p-3">
+    <a
+      [routerLink]="['/conversations', newConversation]"
+      class="block rounded border border-slate-300 px-3 py-1 text-center text-sm hover:bg-slate-100"
+    >
+      + {{ 'chat.newConversation' | translate }}
+    </a>
+  </div>
+
+  @if (list.error()) {
+    <p class="p-4 text-sm text-red-700">{{ 'errors.unknown' | translate }}</p>
+  } @else if (list.hasValue()) {
+    <ul class="overflow-y-auto">
+      @for (conversation of list.value(); track conversation.id) {
+        <li
+          class="group flex items-center hover:bg-slate-100 has-[.active]:bg-brand-100 has-[.active]:text-brand-900"
+        >
+          <a
+            [routerLink]="['/conversations', conversation.id]"
+            routerLinkActive="active"
+            [title]="title(conversation)"
+            class="flex min-w-0 flex-1 items-center gap-2 py-2 pl-4 text-sm"
+          >
+            <span class="min-w-0 flex-1 truncate">{{ title(conversation) }}</span>
+            <span class="shrink-0 text-xs text-slate-500 tabular-nums group-hover:hidden">
+              {{ conversation.updated_at | localTime: 'compact' }}
+            </span>
+          </a>
+          <button
+            type="button"
+            (click)="remove(conversation)"
+            [title]="'chat.delete' | translate"
+            [attr.aria-label]="'chat.delete' | translate"
+            class="invisible shrink-0 px-3 py-2 text-slate-500 group-hover:visible hover:text-red-600"
+          >
+            ✕
+          </button>
+        </li>
+      } @empty {
+        <li class="p-4 text-sm text-slate-500">{{ 'chat.empty' | translate }}</li>
+      }
+    </ul>
+  } @else {
+    <p class="p-4 text-sm text-slate-500">{{ 'app.loading' | translate }}</p>
+  }
+</aside>
+
+<section class="min-w-0 flex-1">
+  <app-chat />
+</section>

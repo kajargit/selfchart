@@ -1,0 +1,83 @@
+<div class="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-8">
+  <h1 class="text-xl font-semibold tracking-tight">{{ 'bloodPressure.title' | translate }}</h1>
+
+  <app-reading-form
+    [reading]="editing()"
+    (saved)="editing.set(null)"
+    (cancelled)="editing.set(null)"
+  />
+
+  @if (error(); as message) {
+    <p class="rounded-md bg-red-50 px-3.5 py-2.5 text-sm text-red-700" role="alert">
+      {{ message }}
+    </p>
+  }
+
+  @if (list.error()) {
+    <p class="text-sm text-red-700">{{ 'errors.unknown' | translate }}</p>
+  } @else if (list.hasValue()) {
+    @if (list.value().length) {
+      <section class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+        <app-blood-pressure-chart [readings]="list.value()" />
+      </section>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-left text-xs text-slate-500">
+            <th class="py-2 pr-4 font-medium">{{ 'bloodPressure.measuredAt' | translate }}</th>
+            <th class="py-2 pr-4 text-right font-medium">
+              {{ 'bloodPressure.pressure' | translate }}
+            </th>
+            <th class="py-2 pr-4 text-right font-medium">
+              {{ 'bloodPressure.pulse' | translate }}
+            </th>
+            <th class="py-2 pr-4 font-medium">{{ 'bloodPressure.note' | translate }}</th>
+            <th class="py-2">
+              <span class="sr-only">{{ 'bloodPressure.actions' | translate }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (reading of list.value(); track reading.id) {
+            <tr
+              class="border-b border-slate-100"
+              [class.bg-brand-50]="editing()?.id === reading.id"
+            >
+              <td class="py-2 pr-4 whitespace-nowrap tabular-nums">
+                {{ reading.measured_at | wallTime }}
+              </td>
+              <td class="py-2 pr-4 text-right whitespace-nowrap tabular-nums">
+                <span class="font-medium">{{ reading.systolic }}/{{ reading.diastolic }}</span>
+                <span class="text-xs text-slate-500"> mmHg</span>
+              </td>
+              <td class="py-2 pr-4 text-right whitespace-nowrap tabular-nums">
+                {{ reading.pulse }}
+              </td>
+              <td class="py-2 pr-4 text-slate-600">{{ reading.note }}</td>
+              <td class="py-2 text-right whitespace-nowrap">
+                <button
+                  type="button"
+                  (click)="edit(reading)"
+                  class="rounded px-2 py-1 text-brand-700 hover:bg-brand-50"
+                >
+                  {{ 'common.edit' | translate }}
+                </button>
+                <button
+                  type="button"
+                  (click)="delete(reading)"
+                  [disabled]="deleting() === reading.id"
+                  class="rounded px-2 py-1 text-red-700 hover:bg-red-50 disabled:opacity-40"
+                >
+                  {{ 'common.delete' | translate }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="text-sm text-slate-500">{{ 'bloodPressure.empty' | translate }}</p>
+    }
+  } @else {
+    <p class="text-sm text-slate-500">{{ 'app.loading' | translate }}</p>
+  }
+</div>

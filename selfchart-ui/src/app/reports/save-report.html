@@ -1,0 +1,45 @@
+@if (savedId(); as id) {
+  <a
+    routerLink="/reports"
+    [queryParams]="{ report: id }"
+    class="text-sm text-brand-700 hover:underline"
+  >
+    ✓ {{ 'reports.savedOpen' | translate }}
+  </a>
+} @else if (open()) {
+  <form (submit)="$event.preventDefault(); save()" class="flex items-center gap-2">
+    <input
+      id="report-title"
+      [value]="title()"
+      (input)="title.set($any($event.target).value)"
+      [attr.maxlength]="titleMaxLength"
+      [placeholder]="'reports.titlePlaceholder' | translate"
+      class="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1 text-sm focus:border-brand-600 focus:outline-none"
+    />
+    <button
+      type="submit"
+      [disabled]="!title().trim() || saving()"
+      class="rounded bg-brand-700 px-3 py-1 text-sm text-white hover:bg-brand-800 disabled:opacity-40"
+    >
+      {{ 'common.save' | translate }}
+    </button>
+    <button
+      type="button"
+      (click)="open.set(false)"
+      class="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100"
+    >
+      {{ 'common.cancel' | translate }}
+    </button>
+  </form>
+  @if (error(); as message) {
+    <p class="mt-1 text-xs text-red-700" role="alert">{{ message }}</p>
+  }
+} @else {
+  <button
+    type="button"
+    (click)="open.set(true)"
+    class="rounded border border-brand-700 px-3 py-1 text-sm text-brand-700 hover:bg-brand-50"
+  >
+    {{ 'reports.saveAsReport' | translate }}
+  </button>
+}

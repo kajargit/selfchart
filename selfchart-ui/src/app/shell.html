@@ -1,0 +1,64 @@
+<nav
+  [attr.aria-label]="'nav.main' | translate"
+  class="flex w-[72px] shrink-0 flex-col items-center gap-1 overflow-y-auto bg-brand-950 py-3.5 print:hidden"
+>
+  <span class="mb-3.5" [title]="'app.name' | translate">
+    <app-logo [size]="36" />
+  </span>
+
+  @for (item of items; track item.path) {
+    <a
+      [routerLink]="item.path"
+      routerLinkActive="bg-white/12 font-semibold text-white"
+      ariaCurrentWhenActive="page"
+      class="flex w-[60px] shrink-0 flex-col items-center gap-1 rounded-[10px] py-2 text-[11px] leading-tight text-brand-200 transition-colors hover:bg-white/12 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-200"
+      [class.mt-auto]="item.path === settingsPath"
+    >
+      <app-icon [name]="item.icon" />
+      <span class="text-center">{{ item.label | translate }}</span>
+    </a>
+  }
+
+  @if (user(); as current) {
+    <div class="relative mt-2 shrink-0">
+      <button
+        type="button"
+        (click)="menuOpen.set(!menuOpen())"
+        [attr.aria-expanded]="menuOpen()"
+        [attr.aria-label]="'nav.openUserMenu' | translate: { username: current.username }"
+        class="size-[34px] rounded-full bg-brand-700 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-200"
+      >
+        {{ current.username.charAt(0).toUpperCase() }}
+      </button>
+      @if (menuOpen()) {
+        <div
+          class="fixed bottom-3.5 left-20 z-50 flex min-w-[180px] flex-col rounded-xl border border-slate-300 bg-white p-1.5 shadow-lg"
+        >
+          <span class="truncate px-2.5 py-1.5 text-xs text-slate-500">{{ current.username }}</span>
+          <div class="flex items-center justify-between gap-3 px-2.5 pt-1 pb-2 text-sm">
+            <span>{{ 'nav.language' | translate }}</span>
+            <app-language-switch (choose)="changeLanguage($event)" />
+          </div>
+          @if (languageError()) {
+            <p class="px-2.5 pb-1.5 text-xs text-red-700" role="alert">
+              {{ 'nav.languageSaveFailed' | translate }}
+            </p>
+          }
+          <button
+            type="button"
+            (click)="logout()"
+            [disabled]="loggingOut()"
+            class="flex items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm hover:bg-slate-100 disabled:opacity-40"
+          >
+            <app-icon name="logout" [size]="16" />
+            {{ 'nav.logout' | translate }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+</nav>
+
+<main class="min-w-0 flex-1">
+  <router-outlet />
+</main>

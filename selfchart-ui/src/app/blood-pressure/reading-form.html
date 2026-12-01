@@ -1,0 +1,143 @@
+<form
+  (submit)="$event.preventDefault(); submit()"
+  class="flex flex-col gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
+>
+  <h2 class="text-base font-semibold">
+    {{ (reading() ? 'bloodPressure.editTitle' : 'bloodPressure.addTitle') | translate }}
+  </h2>
+
+  <div class="flex flex-wrap items-end gap-3 text-sm">
+    <label class="flex flex-col gap-1 font-medium text-slate-700">
+      <span>{{ 'bloodPressure.date' | translate }}</span>
+      <app-date-input
+        inputId="reading-date"
+        [(value)]="measuredDate"
+        [max]="today()"
+        inputClass="rounded-md border border-slate-300 px-3 py-2 font-normal focus:border-brand-600 focus:outline-none"
+      />
+    </label>
+
+    <label class="flex w-24 flex-col gap-1 font-medium text-slate-700">
+      <span>{{ 'bloodPressure.time' | translate }}</span>
+      <input
+        id="reading-time"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        maxlength="5"
+        [placeholder]="'dateInput.timePlaceholder' | translate"
+        [value]="measuredTime()"
+        (input)="measuredTime.set($any($event.target).value)"
+        [attr.aria-invalid]="timeInvalid()"
+        required
+        class="rounded-md border border-slate-300 px-3 py-2 font-normal tabular-nums focus:border-brand-600 focus:outline-none"
+        [class.border-red-500]="timeInvalid()"
+      />
+    </label>
+
+    <label class="flex w-28 flex-col gap-1 font-medium text-slate-700">
+      <span>{{ 'bloodPressure.systolic' | translate }}</span>
+      <input
+        id="reading-systolic"
+        type="number"
+        inputmode="numeric"
+        [value]="systolic()"
+        (input)="systolic.set($any($event.target).value)"
+        [min]="limits.systolic.min"
+        [max]="limits.systolic.max"
+        step="1"
+        required
+        placeholder="mmHg"
+        class="rounded-md border border-slate-300 px-3 py-2 font-normal tabular-nums invalid:border-red-400 focus:border-brand-600 focus:outline-none"
+      />
+    </label>
+
+    <label class="flex w-28 flex-col gap-1 font-medium text-slate-700">
+      <span>{{ 'bloodPressure.diastolic' | translate }}</span>
+      <input
+        id="reading-diastolic"
+        type="number"
+        inputmode="numeric"
+        [value]="diastolic()"
+        (input)="diastolic.set($any($event.target).value)"
+        [min]="limits.diastolic.min"
+        [max]="limits.diastolic.max"
+        step="1"
+        required
+        placeholder="mmHg"
+        class="rounded-md border border-slate-300 px-3 py-2 font-normal tabular-nums invalid:border-red-400 focus:border-brand-600 focus:outline-none"
+      />
+    </label>
+
+    <label class="flex w-28 flex-col gap-1 font-medium text-slate-700">
+      <span>{{ 'bloodPressure.pulse' | translate }}</span>
+      <input
+        id="reading-pulse"
+        type="number"
+        inputmode="numeric"
+        [value]="pulse()"
+        (input)="pulse.set($any($event.target).value)"
+        [min]="limits.pulse.min"
+        [max]="limits.pulse.max"
+        step="1"
+        required
+        [placeholder]="'bloodPressure.bpm' | translate"
+        class="rounded-md border border-slate-300 px-3 py-2 font-normal tabular-nums invalid:border-red-400 focus:border-brand-600 focus:outline-none"
+      />
+    </label>
+
+    <label class="flex min-w-48 flex-1 flex-col gap-1 font-medium text-slate-700">
+      <span>{{ 'bloodPressure.note' | translate }}</span>
+      <input
+        id="reading-note"
+        [value]="note()"
+        (input)="note.set($any($event.target).value)"
+        [attr.maxlength]="noteMaxLength"
+        [placeholder]="'bloodPressure.notePlaceholder' | translate"
+        class="rounded-md border border-slate-300 px-3 py-2 font-normal focus:border-brand-600 focus:outline-none"
+      />
+    </label>
+  </div>
+
+  <p class="text-xs text-slate-500">
+    {{
+      'bloodPressure.limits'
+        | translate
+          : {
+              systolic: limits.systolic.min + '–' + limits.systolic.max,
+              diastolic: limits.diastolic.min + '–' + limits.diastolic.max,
+              pulse: limits.pulse.min + '–' + limits.pulse.max,
+            }
+    }}
+  </p>
+
+  @if (pressuresSwapped()) {
+    <p class="rounded-md bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800" role="alert">
+      {{ 'errors.blood_pressure_systolic_not_above_diastolic' | translate }}
+    </p>
+  }
+  @if (error(); as message) {
+    <p class="rounded-md bg-red-50 px-3.5 py-2.5 text-sm text-red-700" role="alert">
+      {{ message }}
+    </p>
+  }
+
+  <div class="flex gap-2">
+    <button
+      type="submit"
+      [disabled]="busy() || !ready()"
+      class="rounded bg-brand-700 px-4 py-2 text-sm text-white hover:bg-brand-800 disabled:opacity-40"
+    >
+      {{ (reading() ? 'common.save' : 'bloodPressure.add') | translate }}
+    </button>
+    @if (reading()) {
+      <button
+        type="button"
+        (click)="cancelled.emit()"
+        class="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100"
+      >
+        {{ 'common.cancel' | translate }}
+      </button>
+    }
+  </div>
+</form>
